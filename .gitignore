@@ -1,0 +1,19 @@
+# Runtime-generated / machine-specific files
+xhserial.ini
+xhserial.log
+xhserial.dat
+
+# Build outputs (run build.bat locally to produce unlocked DLL)
+xhserial.dll
+xhserial.obj
+xhserial.lib
+xhserial.exp
+*.pdb
+*.ilk
+*.tlog
+*.lastbuildstate
+
+# Windows / editor junk
+Thumbs.db
+desktop.ini
+.vscode/

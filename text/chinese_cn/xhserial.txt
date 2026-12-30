@@ -1,0 +1,103 @@
+XhSerialBtn
+插入序号
+#
+
+XhSerialBtnHelp
+连续放置自动递增序号
+#
+
+XhSerialSetNoBtn
+下个序号
+#
+
+XhSerialSetNoBtnHelp
+设置下一次插入的起始序号
+#
+
+XhSerialSetAngleBtn
+符号角度
+#
+
+XhSerialSetAngleBtnHelp
+设置符号旋转角度（度）
+#
+
+XhSerialPickSymBtn
+选择符号…
+#
+
+XhSerialPickSymBtnHelp
+从文件浏览器选择 .sym 符号文件
+#
+
+XhSerialAutoSymBtn
+自动查找符号
+#
+
+XhSerialAutoSymBtnHelp
+切回自动查找 Creo 符号目录
+#
+
+XH_SET_NO_PROMPT
+输入下个序号 (1~999999)：
+#
+
+XH_SET_NO_OK
+已设置下个序号
+#
+
+XH_SET_ANGLE_PROMPT
+输入符号角度 (-360~360)：
+#
+
+XH_SET_ANGLE_OK
+已设置符号角度
+#
+
+XH_PROMPT
+点击图纸放置序号（中键或右键结束）
+#
+
+XH_ERR_DWG
+请先打开工程图
+#
+
+XH_ERR_SYM
+无法加载符号，请手动选择 .sym 文件
+#
+
+XH_SYM_SET
+已选择符号并保存到 xhserial.ini
+#
+
+XH_SYM_AUTO
+已切换为自动查找 Creo 符号目录
+#
+
+XhSerialAddSubdirsBtn
+叠加子目录
+#
+
+XhSerialAddSubdirsBtnHelp
+把工作目录下的子目录临时叠加进 search_path（不写 config.pro，重启 Creo 后失效）
+#
+
+XH_SEARCHPATH_OK
+已临时叠加工作目录的子目录到 search_path（重启 Creo 后失效）
+#
+
+XH_SEARCHPATH_NONE
+没有可新增的子目录
+#
+
+XH_ERR_CWD
+无法读取当前工作目录
+#
+
+XhSerialPanelBtn
+序号选项…
+#
+
+XhSerialPanelBtnHelp
+打开序号工具选项板
+#

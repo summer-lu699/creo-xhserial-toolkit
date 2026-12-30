@@ -1,0 +1,103 @@
+XhSerialBtn
+Insert Serial
+#
+
+XhSerialBtnHelp
+Place auto-incrementing serial symbol continuously
+#
+
+XhSerialSetNoBtn
+Set Next Number
+#
+
+XhSerialSetNoBtnHelp
+Set the starting serial number for the next insertion
+#
+
+XhSerialSetAngleBtn
+Set Symbol Angle
+#
+
+XhSerialSetAngleBtnHelp
+Set the symbol rotation angle in degrees
+#
+
+XhSerialPickSymBtn
+Select Symbol...
+#
+
+XhSerialPickSymBtnHelp
+Choose a .sym file from the Creo file browser
+#
+
+XhSerialAutoSymBtn
+Auto Symbol
+#
+
+XhSerialAutoSymBtnHelp
+Switch back to automatic Creo symbol directory lookup
+#
+
+XH_SET_NO_PROMPT
+Enter next serial number (1~999999):
+#
+
+XH_SET_NO_OK
+Next serial number updated
+#
+
+XH_SET_ANGLE_PROMPT
+Enter symbol angle in degrees (-360~360):
+#
+
+XH_SET_ANGLE_OK
+Symbol angle updated
+#
+
+XH_PROMPT
+Click on sheet to place serial number (middle/right button to finish)
+#
+
+XH_ERR_DWG
+Open a drawing first
+#
+
+XH_ERR_SYM
+Cannot load symbol; please pick a .sym file
+#
+
+XH_SYM_SET
+Symbol selected and saved to xhserial.ini
+#
+
+XH_SYM_AUTO
+Switched to automatic Creo symbol directory lookup
+#
+
+XhSerialAddSubdirsBtn
+Add Subdirs to Search Path
+#
+
+XhSerialAddSubdirsBtnHelp
+Temporarily append working directory subfolders to search_path
+#
+
+XH_SEARCHPATH_OK
+Working directory subfolders added to search_path (session only)
+#
+
+XH_SEARCHPATH_NONE
+No new subfolders to add to search_path
+#
+
+XH_ERR_CWD
+Cannot read the current working directory
+#
+
+XhSerialPanelBtn
+Serial Options...
+#
+
+XhSerialPanelBtnHelp
+Open the modeless serial options panel
+#
