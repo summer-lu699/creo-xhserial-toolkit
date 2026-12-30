@@ -2,11 +2,13 @@
  * XHSERIAL - Creo Parametric Pro/TOOLKIT auxiliary application
  * Free-standing serial number balloon (xh.sym, variable text A)
  *
- * UI: two ribbon commands ("Serial Options...", "Add Subdirs").
+ * UI: three ribbon commands ("Serial Options...", "Add Subdirs",
+ *     "Mark Key Dimensions").
  *     The modeless options panel is shown on demand, stays above the
  *     active Creo window, and provides Next Number / Angle / Height /
- *     Scale / Current Symbol plus symbol picker and continuous insert.
- *     Height and Scale are linked through the instance's default height.
+ *     Scale / Current Symbol plus symbol picker, continuous insert and
+ *     star key-dimension marking. Height and Scale are linked through the
+ *     instance's default height.
  * Config: xhserial.ini (6 lines; legacy 4 lines supported).
  *         search_path augmentation is session-only (no config.pro writes).
  * Build: build.bat
@@ -37,6 +39,8 @@
 #include <ProGraphic.h>
 #include <ProWindows.h>
 #include <ProUICmd.h>
+#include <ProSelection.h>
+#include <ProDimension.h>
 #include <ProRibbon.h>
 #include <ProUIDialog.h>
 #include <ProUIInputpanel.h>
@@ -52,8 +56,11 @@
 
 #define CMD_PANEL         "XhSerialPanel"
 #define CMD_ADD_SUBDIRS   "XhSerialAddSubdirs"
+#define CMD_KEYDIM        "XhSerialKeyDim"
 #define BTN_PANEL         "XhSerialPanelBtn"
 #define BTN_ADD_SUBDIRS   "XhSerialAddSubdirsBtn"
+#define BTN_KEYDIM        "XhSerialKeyDimBtn"
+#define KEYDIM_MARK       L"\u2605"    /* U+2605 BLACK STAR */
 #define MENU_NAME         "Utilities"
 
 #define DLG_NAME          "xhserial_options"
@@ -78,6 +85,7 @@ static double  gBaseHeight = DEFAULT_HEIGHT; /* last observed default instance h
 static int     gHeightScaleLast = 1; /* 1 = height edited last, 2 = scale edited last */
 static int     gInsertRunning = 0;
 static int     gInsertStop = 0;
+static int     gKeyDimRunning = 0;
 static int     gPanelBuilt = 0;
 static int     gPanelClosing = 0;
 static int     gPanelSyncing = 0;
@@ -177,7 +185,16 @@ static const wchar_t *MSG_EN_CONTENT =
     L"XH_SEARCHPATH_NONE\nNo new subfolders to add to search_path\n#\n\n"
     L"XH_ERR_CWD\nCannot read the current working directory\n#\n\n"
     L"XhSerialPanelBtn\nSerial Options...\n#\n\n"
-    L"XhSerialPanelBtnHelp\nOpen the modeless serial options panel\n#\n";
+    L"XhSerialPanelBtnHelp\nOpen the modeless serial options panel\n#\n\n"
+    L"XhSerialKeyDimBtn\nMark Key Dimensions\n#\n\n"
+    L"XhSerialKeyDimBtnHelp\nToggle \u2605 key mark on dimensions (middle/right button to finish)\n#\n\n"
+    L"XH_KEYDIM_PROMPT\nClick dimensions to toggle \u2605 key mark (middle/right button to finish)\n#\n\n"
+    L"XH_KEYDIM_ADD\n\u2605 key mark added\n#\n\n"
+    L"XH_KEYDIM_CLEAR\n\u2605 key mark removed\n#\n\n"
+    L"XH_KEYDIM_SKIP\nNot a dimension, skipped\n#\n\n"
+    L"XH_KEYDIM_FAIL\nCannot modify dimension prefix\n#\n\n"
+    L"XH_KEYDIM_DONE\nKey dimension marking finished\n#\n\n"
+    L"XH_KEYDIM_CANCEL\nNo dimension changed\n#\n";
 
 static const wchar_t *MSG_ZH_CONTENT =
     L"XhSerialBtn\n\u63D2\u5165\u5E8F\u53F7\n#\n\n"
@@ -205,12 +222,22 @@ static const wchar_t *MSG_ZH_CONTENT =
     L"XH_SEARCHPATH_NONE\n\u6CA1\u6709\u53EF\u65B0\u589E\u7684\u5B50\u76EE\u5F55\n#\n\n"
     L"XH_ERR_CWD\n\u65E0\u6CD5\u8BFB\u53D6\u5F53\u524D\u5DE5\u4F5C\u76EE\u5F55\n#\n\n"
     L"XhSerialPanelBtn\n\u5E8F\u53F7\u9009\u9879\u2026\n#\n\n"
-    L"XhSerialPanelBtnHelp\n\u6253\u5F00\u5E8F\u53F7\u5DE5\u5177\u9009\u9879\u677F\n#\n";
+    L"XhSerialPanelBtnHelp\n\u6253\u5F00\u5E8F\u53F7\u5DE5\u5177\u9009\u9879\u677F\n#\n\n"
+    L"XhSerialKeyDimBtn\n\u91CD\u70B9\u5C3A\u5BF8 \u2605 \u6807\u8BB0\n#\n\n"
+    L"XhSerialKeyDimBtnHelp\n\u8FDE\u7EED\u70B9\u51FB\u5C3A\u5BF8\u5207\u6362 \u2605 \u91CD\u70B9\u6807\u8BB0\uFF08\u4E2D\u952E\u6216\u53F3\u952E\u7ED3\u675F\uFF09\n#\n\n"
+    L"XH_KEYDIM_PROMPT\n\u70B9\u51FB\u5C3A\u5BF8\u5207\u6362 \u2605 \u91CD\u70B9\u6807\u8BB0\uFF08\u4E2D\u952E\u6216\u53F3\u952E\u7ED3\u675F\uFF09\n#\n\n"
+    L"XH_KEYDIM_ADD\n\u5DF2\u52A0 \u2605 \u91CD\u70B9\u6807\u8BB0\n#\n\n"
+    L"XH_KEYDIM_CLEAR\n\u5DF2\u53D6\u6D88 \u2605 \u91CD\u70B9\u6807\u8BB0\n#\n\n"
+    L"XH_KEYDIM_SKIP\n\u4E0D\u662F\u666E\u901A\u5C3A\u5BF8\uFF0C\u5DF2\u8DF3\u8FC7\n#\n\n"
+    L"XH_KEYDIM_FAIL\n\u65E0\u6CD5\u4FEE\u6539\u8BE5\u5C3A\u5BF8\u524D\u7F00\n#\n\n"
+    L"XH_KEYDIM_DONE\n\u91CD\u70B9\u5C3A\u5BF8\u6807\u8BB0\u7ED3\u675F\n#\n\n"
+    L"XH_KEYDIM_CANCEL\n\u672A\u4FEE\u6539\u4EFB\u4F55\u5C3A\u5BF8\n#\n";
 
 static int MsgFileHasKeys(const wchar_t *path) {
     static const char *keys[] = {
         "XhSerialPanelBtn", "XhSerialPanelBtnHelp",
         "XhSerialAddSubdirsBtn", "XhSerialAddSubdirsBtnHelp",
+        "XhSerialKeyDimBtn", "XhSerialKeyDimBtnHelp", "XH_KEYDIM_PROMPT",
         "XH_PROMPT", "XH_ERR_SYM", "XH_SYM_SET", "XH_SYM_AUTO",
         "XH_SEARCHPATH_OK", "XH_ERR_CWD", NULL
     };
@@ -809,6 +836,7 @@ static void PanelSyncLabels(void) {
         { "PickBtn",   L"\u9009\u62E9\u7B26\u53F7\u2026" },
         { "AutoBtn",   L"\u81EA\u52A8\u67E5\u627E" },
         { "InsertBtn", L"\u63D2\u5165\u5E8F\u53F7" },
+        { "KeyDimBtn", L"\u91CD\u70B9\u5C3A\u5BF8 \u2605 \u6807\u8BB0" },
         { "CloseBtn",  L"\u5173\u95ED" },
         { NULL, NULL }
     };
@@ -883,13 +911,15 @@ static void PanelAutoSymAction(char *d, char *c, ProAppData a) {
     ProMessageDisplay(msgFile, "XH_SYM_AUTO");
 }
 
+static int XhSerialKeyDim(uiCmdCmdId cmd, uiCmdValue *val, void *data);
+
 /* Creo requires re-applying this whenever the active window changes */
 static void PanelForegroundAction(char *d, char *c, ProAppData a) {
     ProUIDialogAboveactivewindowSet(DLG_NAME, PRO_B_TRUE);
 }
 
 static void PanelInsertAction(char *d, char *c, ProAppData a) {
-    if (gInsertRunning) return;
+    if (gInsertRunning || gKeyDimRunning) return;
     gInsertRunning = 1;
     gInsertStop = 0;
     PanelCommitInputs();
@@ -898,6 +928,13 @@ static void PanelInsertAction(char *d, char *c, ProAppData a) {
     XhSerialInsertCore();
     gInsertRunning = 0;
     gInsertStop = 0;
+}
+
+static void PanelKeyDimAction(char *d, char *c, ProAppData a) {
+    if (gInsertRunning || gKeyDimRunning) return;
+    PanelCommitInputs();
+    if (gPanelBuilt) ProUIDialogAboveactivewindowSet(DLG_NAME, PRO_B_TRUE);
+    XhSerialKeyDim(NULL, NULL, NULL);
 }
 
 static void PanelCloseAction(char *d, char *c, ProAppData a) {
@@ -930,7 +967,7 @@ static ProError BuildOptionsPanel(void) {
     CHK(ProUIDialogCreate(DLG_NAME, NULL));
     ProUIDialogTitleSet(DLG_NAME, L"\u5E8F\u53F7\u5DE5\u5177\u9009\u9879");
     ProUIDialogWidthSet(DLG_NAME, 420);
-    ProUIDialogHeightSet(DLG_NAME, 300);
+    ProUIDialogHeightSet(DLG_NAME, 335);
     ProUIDialogDialogstyleSet(DLG_NAME, PROUIDIALOGSTYLE_MODELESS);
     ProUIDialogStartlocationSet(DLG_NAME, PROUITOP_MIDDLE);
     ProUIDialogForgetPosition(DLG_NAME);
@@ -957,7 +994,8 @@ static ProError BuildOptionsPanel(void) {
     CHK(PanelButton("PickBtn", 5, 0, 1, PanelPickSymAction, 1));
     CHK(PanelButton("AutoBtn", 5, 1, 1, PanelAutoSymAction, 0));
     CHK(PanelButton("InsertBtn", 6, 0, 2, PanelInsertAction, 1));
-    CHK(PanelButton("CloseBtn", 7, 0, 2, PanelCloseAction, 0));
+    CHK(PanelButton("KeyDimBtn", 7, 0, 2, PanelKeyDimAction, 1));
+    CHK(PanelButton("CloseBtn", 8, 0, 2, PanelCloseAction, 0));
     ProUIDialogDefaultbuttonSet(DLG_NAME, "InsertBtn");
     ProUIDialogCloseActionSet(DLG_NAME, PanelCloseAction, NULL);
 
@@ -1059,6 +1097,111 @@ static int XhSerialAddSubdirs(uiCmdCmdId cmd, uiCmdValue *val, void *data) {
     return 0;
 }
 
+/* ---------- key dimension \u2605 mark (dimension prefix toggle) ----------
+ * Creo dimension text = prefix + value + suffix; the prefix is a separate
+ * field (Properties / Prefix box). Toggling \u2605 in the prefix leaves the
+ * model-driven @D value untouched, unlike ProDimensionTextSet.
+ */
+static int XhKeyDimRun(void) {
+    ProMdl mdl = NULL;
+    ProMdlType type;
+    ProSelection *sels = NULL;
+    ProSelectionEnvOption opts[3];
+    ProSelectionEnv selEnv = NULL;
+    ProDimension dim = {0};
+    ProView view = NULL;
+    ProFileName msgFile;
+    ProLine prefix, newPrefix;
+    char *msg;
+    ProError st;
+    int nSel = 0, nDone = 0, nSkip = 0, nFail = 0;
+
+    ProStringToWstring(msgFile, MSG_FILE);
+    gInsertStop = 0;
+    st = ProMdlCurrentGet(&mdl);
+    if (st != PRO_TK_NO_ERROR) return 0;
+    st = ProMdlTypeGet(mdl, &type);
+    if (st != PRO_TK_NO_ERROR || type != PRO_MDL_DRAWING) {
+        ProMessageDisplay(msgFile, "XH_ERR_DWG");
+        return 0;
+    }
+
+    opts[0].attribute = PRO_SELECT_DONE_REQUIRED;   opts[0].value = 0;
+    opts[1].attribute = PRO_SELECT_BY_MENU_ALLOWED; opts[1].value = 1;
+    opts[2].attribute = PRO_SELECT_BY_BOX_ALLOWED;  opts[2].value = 0;
+    st = ProSelectionEnvAlloc(opts, 3, &selEnv);
+    XhTrace(L"KEYDIM ENV ALLOC status=%d", st);
+    if (st != PRO_TK_NO_ERROR) return 0;
+
+    if (gPanelBuilt) ProUIDialogAboveactivewindowSet(DLG_NAME, PRO_B_TRUE);
+    ProMessageDisplay(msgFile, "XH_KEYDIM_PROMPT");
+
+    for (;;) {
+        int i, k = 0;
+        sels = NULL; nSel = 0;
+        if (gPanelBuilt) ProUIDialogAboveactivewindowSet(DLG_NAME, PRO_B_TRUE);
+        st = ProSelect((char*)"dimension", 1, NULL, NULL, selEnv, NULL, &sels, &nSel);
+        if (gInsertStop || st != PRO_TK_NO_ERROR || nSel < 1 || sels == NULL) break;
+        st = ProSelectionModelitemGet(sels[0], &dim);
+        view = NULL;
+        ProSelectionViewGet(sels[0], &view);
+        sels = NULL; /* Creo static memory: clear pointer only, never free */
+
+        if (st != PRO_TK_NO_ERROR || dim.type != PRO_DIMENSION) {
+            nSkip++;
+            ProMessageDisplay(msgFile, "XH_KEYDIM_SKIP");
+            continue;
+        }
+        prefix[0] = L'\0';
+        st = ProDimensionPrefixGet(&dim, prefix);
+        if (st != PRO_TK_NO_ERROR) prefix[0] = L'\0'; /* no prefix = empty */
+        if (wcsstr(prefix, KEYDIM_MARK) != NULL) {
+            for (i = 0; prefix[i] != L'\0' && k < PRO_LINE_SIZE - 1; i++) {
+                if (prefix[i] == KEYDIM_MARK[0]) continue;
+                newPrefix[k++] = prefix[i];
+            }
+            newPrefix[k] = L'\0';
+            msg = "XH_KEYDIM_CLEAR";
+        } else {
+            if (swprintf_s(newPrefix, PRO_LINE_SIZE, L"%s%s",
+                           KEYDIM_MARK, prefix) < 0) {
+                nFail++;
+                ProMessageDisplay(msgFile, "XH_KEYDIM_FAIL");
+                continue;
+            }
+            msg = "XH_KEYDIM_ADD";
+        }
+        st = ProDimensionPrefixSet(&dim, newPrefix);
+        XhTrace(L"KEYDIM id=%d prefix='%s' -> '%s' status=%d",
+                dim.id, prefix, newPrefix, (int)st);
+        if (st != PRO_TK_NO_ERROR) {
+            nFail++;
+            ProMessageDisplay(msgFile, "XH_KEYDIM_FAIL");
+        } else {
+            nDone++;
+            ProMessageDisplay(msgFile, msg);
+        }
+        /* Repaint alone is not enough: regenerate view to rebuild display lists */
+        if (view != NULL) ProDrawingViewRegenerate((ProDrawing)mdl, view);
+        ProWindowRepaint(PRO_VALUE_UNUSED);
+        ProWindowRefresh(PRO_VALUE_UNUSED);
+    }
+
+    if (selEnv != NULL) ProSelectionEnvFree(selEnv);
+    XhTrace(L"KEYDIM DONE changed=%d skipped=%d failed=%d", nDone, nSkip, nFail);
+    ProMessageDisplay(msgFile, nDone > 0 ? "XH_KEYDIM_DONE" : "XH_KEYDIM_CANCEL");
+    if (gPanelBuilt) ProUIDialogAboveactivewindowSet(DLG_NAME, PRO_B_TRUE);
+    return 0;
+}
+
+static int XhSerialKeyDim(uiCmdCmdId cmd, uiCmdValue *val, void *data) {
+    if (gInsertRunning || gKeyDimRunning) return 0;
+    gKeyDimRunning = 1;
+    XhKeyDimRun();
+    gKeyDimRunning = 0;
+    return 0;
+}
+
 /* ---------- Toolkit entry points ---------- */
 
 static uiCmdAccessState AccessAlwaysAvailable(uiCmdAccessMode mode) {
@@ -1107,6 +1250,9 @@ int user_initialize(void) {
     st = RegisterOne(CMD_ADD_SUBDIRS, BTN_ADD_SUBDIRS,
                      "XhSerialAddSubdirsBtnHelp",
                      (uiCmdCmdActFn)XhSerialAddSubdirs, msgFile, &cmdId);
+    st = RegisterOne(CMD_KEYDIM, BTN_KEYDIM,
+                     "XhSerialKeyDimBtnHelp",
+                     (uiCmdCmdActFn)XhSerialKeyDim, msgFile, &cmdId);
     XhTrace(L"INIT last status=%d", st);
 
     rbnSt = ProRibbonDefinitionfileLoad((wchar_t*)RIBBON_FILE);

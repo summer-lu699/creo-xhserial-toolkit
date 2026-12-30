@@ -101,3 +101,39 @@ Serial Options...
 XhSerialPanelBtnHelp
 Open the modeless serial options panel
 #
+
+XhSerialKeyDimBtn
+Mark Key Dimensions
+#
+
+XhSerialKeyDimBtnHelp
+Toggle бя key mark on dimensions (middle/right button to finish)
+#
+
+XH_KEYDIM_PROMPT
+Click dimensions to toggle бя key mark (middle/right button to finish)
+#
+
+XH_KEYDIM_ADD
+бя key mark added
+#
+
+XH_KEYDIM_CLEAR
+бя key mark removed
+#
+
+XH_KEYDIM_SKIP
+Not a dimension, skipped
+#
+
+XH_KEYDIM_FAIL
+Cannot modify dimension prefix
+#
+
+XH_KEYDIM_DONE
+Key dimension marking finished
+#
+
+XH_KEYDIM_CANCEL
+No dimension changed
+#

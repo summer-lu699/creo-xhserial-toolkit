@@ -12,13 +12,14 @@ A portable Pro/TOOLKIT auxiliary application for Creo Parametric drawing free-st
 - **无模态选项面板**：点击「序号选项…」按需打开，不随 Creo 启动自动弹出；打开时默认 **高度 2 / 角度 0 / 下个序号 1**，放号过程中输入框实时同步下一个序号，面板保持在 Creo 活动窗口之上。
 - **参数可调**：下个序号（任意起始数字 1~999999）、角度、高度、比例、当前符号；高度与比例双向联动，支持 Creo 原生文件浏览器任选 `.sym` 或自动搜索符号目录。
 - **关闭即停**：关闭面板立即停止正在进行的插入（该次点击不会生成符号），并清空状态栏提示。
+- **重点尺寸 ★ 标记**：面板内按钮与独立命令均可连续点击尺寸切换 `★` 重点标记（已有则取消）；通过 `ProDimensionPrefixGet/Set` 只改尺寸前缀、不动模型驱动数值，改完自动重生成所在视图。
 - **叠加子目录**：一键递归收集当前工作目录下的子文件夹、去重后追加到 `search_path`，仅作用于本次会话，不改写 `config.pro`。
-- **只保留 2 个功能区命令**：「序号选项…」与「叠加子目录」；启动时不弹窗、不改全局配置、不依赖绝对路径（编译/安装脚本基于自身目录）。
+- **3 个功能区命令**：「序号选项…」「叠加子目录」「重点尺寸 ★ 标记」；启动时不弹窗、不改全局配置、不依赖绝对路径（编译/安装脚本基于自身目录）。
 - **中英文消息**：`text\chinese_cn` / `text\usascii`，消息文件缺失或旧版时 DLL 自动修复；`xhserial.log` 记录初始化、符号检索与返回码。
 
 ## 关键词 | Keywords
 
-`creo` `creo-parametric` `pro-toolkit` `protoolkit` `creo-toolkit` `ptc-creo` `cad` `engineering-drawing` `drawing-balloon` `balloon` `serial-number` `auto-increment` `annotation` `symbol` `xh.sym` `search-path` `ribbon` `c` `中文插件` `Creo 工程图` `自由序号` `球标` `自动递增` `序号工具` `可变文本` `Creo 二次开发`
+`creo` `creo-parametric` `pro-toolkit` `protoolkit` `creo-toolkit` `ptc-creo` `cad` `engineering-drawing` `drawing-balloon` `balloon` `serial-number` `auto-increment` `key-dimension` `annotation` `symbol` `xh.sym` `search-path` `ribbon` `c` `中文插件` `Creo 工程图` `自由序号` `球标` `重点尺寸` `自动递增` `序号工具` `可变文本` `Creo 二次开发`
 
 ## 环境要求 | Requirements
 
@@ -40,8 +41,9 @@ A portable Pro/TOOLKIT auxiliary application for Creo Parametric drawing free-st
    - 面板初始值：**高度 2、角度 0、下个序号 1**；可手动改起始号、角度、高度、比例或选择 `.sym` 符号。
    - 点「插入序号」后左键连续放置，中键 / 右键结束；面板保持前台且「下个序号」自动递增。
    - 点「关闭」立即停止插入并收起面板；下次打开恢复初始值。
+   - 点「重点尺寸 ★ 标记」后连续点击尺寸即可切换 `★` 前缀标记（已有 ★ 则取消，中键 / 右键结束）；也可点击功能区/菜单中的同名命令直接调用。
    - 点「叠加子目录」临时把当前工作目录的子文件夹加入 `search_path`（重启 Creo 失效，不写 `config.pro`）。
-6. 功能区未自定义前，两个命令位于右上角 `TOOLKIT → 工具`；可通过「自定义功能区 → 保存辅助应用程序用户界面」一次性生成 `text\toolkitribbonui.rbn`，重启后显示为独立选项卡。
+6. 功能区未自定义前，三个命令位于右上角 `TOOLKIT → 工具`；可通过「自定义功能区 → 保存辅助应用程序用户界面」一次性生成 `text\toolkitribbonui.rbn`，重启后显示为独立选项卡。新增命令不会自动进入已有 `.rbn`，需在自定义功能区内删除旧按钮并重新添加、保存一次。
 
 ## 文件结构 | Files
 

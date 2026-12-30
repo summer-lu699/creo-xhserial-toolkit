@@ -101,3 +101,39 @@ XhSerialPanelBtn
 XhSerialPanelBtnHelp
 打开序号工具选项板
 #
+
+XhSerialKeyDimBtn
+重点尺寸 ★ 标记
+#
+
+XhSerialKeyDimBtnHelp
+连续点击尺寸切换 ★ 重点标记（中键或右键结束）
+#
+
+XH_KEYDIM_PROMPT
+点击尺寸切换 ★ 重点标记（中键或右键结束）
+#
+
+XH_KEYDIM_ADD
+已加 ★ 重点标记
+#
+
+XH_KEYDIM_CLEAR
+已取消 ★ 重点标记
+#
+
+XH_KEYDIM_SKIP
+不是普通尺寸，已跳过
+#
+
+XH_KEYDIM_FAIL
+无法修改该尺寸前缀
+#
+
+XH_KEYDIM_DONE
+重点尺寸标记结束
+#
+
+XH_KEYDIM_CANCEL
+未修改任何尺寸
+#
